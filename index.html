@@ -156,9 +156,36 @@
       }
       const data = await res.json();
       applyLocale(data, lang);
-      localStorage.setItem('aboutme-lang', lang);
+      saveLang(lang);
     } catch (err) {
       console.error(err);
+      // Never leave the page empty: fall back to the default language.
+      if (lang !== DEFAULT_LANG) {
+        document.getElementById('lang-select').value = DEFAULT_LANG;
+        loadLocale(DEFAULT_LANG);
+      }
+    }
+  }
+
+  const SUPPORTED_LANGS = ['zh', 'ja', 'en'];
+  const DEFAULT_LANG = 'zh';
+  const LANG_KEY = 'aboutme-lang';
+
+  // localStorage can be blocked (privacy modes, some in-app browsers) and throw on access.
+  function readSavedLang() {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      return SUPPORTED_LANGS.indexOf(saved) !== -1 ? saved : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function saveLang(lang) {
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch (err) {
+      // Storage unavailable: the choice lasts for this page view only.
     }
   }
 
@@ -343,7 +370,7 @@
     loadLocale(this.value);
   });
 
-  const initLang = localStorage.getItem('aboutme-lang') || 'zh';
+  const initLang = readSavedLang() || DEFAULT_LANG;
   document.getElementById('lang-select').value = initLang;
   loadLocale(initLang);
 </script>
