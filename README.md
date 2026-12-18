@@ -35,7 +35,7 @@
 由于页面会通过 fetch 读取本地 JSON，建议用本地静态服务器运行：
 
 ```bash
-cd aboutme-main
+cd aboutme
 python3 -m http.server 8000
 ```
 
